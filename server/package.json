@@ -1,0 +1,17 @@
+{
+  "name": "quran-tarjuma-server",
+  "version": "1.0.0",
+  "description": "Express and MySQL API for the Quran Tarjuma web app",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env server.js --dev",
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "google-auth-library": "^11.3.4",
+    "mysql2": "^3.15.3"
+  }
+}

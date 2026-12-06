@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+dist/
+
+# Environment / secrets
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
