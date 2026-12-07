@@ -8,14 +8,20 @@ const mysql = require('mysql2/promise');
 const port = Number(process.env.PORT) || 3000;
 const host = process.argv.includes('--dev') ? '127.0.0.1' : undefined;
 const database = process.env.DB_NAME || 'details';
+const dbHost = process.env.DB_HOST?.trim();
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || '';
 const googleAuth = googleClientId ? new OAuth2Client(googleClientId) : null;
 const signupLock = createHash('sha256').update(`${database.toLowerCase()}:information:signup`).digest('hex');
 const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
+  host: dbHost || 'localhost',
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
+  ssl: process.env.DB_SSL === 'true' ? {
+    rejectUnauthorized: true,
+    verifyIdentity: true,
+    ca: process.env.DB_SSL_CA?.replace(/\\n/g, '\n').trim() || undefined
+  } : undefined,
   charset: 'utf8mb4',
   connectTimeout: 5000
 };
@@ -24,6 +30,10 @@ const db = mysql.createPool({ ...dbConfig, database });
 let databaseReady;
 
 async function initializeDatabase() {
+  if (process.env.RENDER === 'true' && !dbHost) {
+    throw new Error('Set DB_HOST to the MySQL hostname in the Render Web Service environment.');
+  }
+
   try {
     await db.query('SELECT 1');
   } catch (error) {
@@ -65,6 +75,7 @@ async function initializeDatabase() {
 
 function ensureDatabase() {
   databaseReady ??= initializeDatabase().catch((error) => {
+    console.error(`MySQL initialization failed: ${error.code || error.name}: ${error.message}`);
     databaseReady = undefined;
     throw error;
   });
@@ -129,8 +140,7 @@ async function accountDatabaseReady(res) {
   try {
     await ensureDatabase();
     return true;
-  } catch (error) {
-    console.error('MySQL initialization failed:', error.message);
+  } catch {
     databaseUnavailable(res);
     return false;
   }
@@ -244,5 +254,5 @@ app.listen(port, host, (error) => {
   }
 
   console.log(`Server running at http://${host || 'localhost'}:${port}`);
-  ensureDatabase().catch((error) => console.error('MySQL initialization failed:', error.message));
+  ensureDatabase().catch(() => {});
 });

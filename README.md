@@ -65,6 +65,42 @@ Previously opened Surahs and Juz are cached for the current browser tab. Older
 Al-Baqarah preview links still show the two bundled ayahs and link to the full
 Surah in the reader.
 
+## Deploy on Render
+
+Run the app as a Node.js **Web Service** from the repository root. Use
+`npm ci --include=dev && npm run build` as the build command and `npm start` as
+the start command. Express uses Render's `PORT`. [Render Web Services](https://render.com/docs/web-services)
+
+The app needs a MySQL database reachable from Render. Use an existing hosted
+MySQL database or deploy MySQL as a Render private service in the same workspace
+and region. If MySQL is currently on your computer, export and import the
+`information` table into the hosted database to carry over existing accounts.
+Render Postgres requires a PostgreSQL driver and schema changes. [Deploy MySQL on Render](https://render.com/docs/deploy-mysql)
+
+In the web service's **Environment** tab, set these variables and select
+**Save and deploy**. The local `server/.env` is ignored by Git.
+[Render environment variables](https://render.com/docs/configure-environment-variables)
+
+| Variable | Value |
+| --- | --- |
+| `DB_HOST` | MySQL hostname, such as `mysql-foo` for a Render private service. Enter the hostname alone. |
+| `DB_PORT` | The MySQL port supplied by the provider, typically `3306`. |
+| `DB_USER` | MySQL username. The account needs permission to read and insert rows and create or update the signup table. |
+| `DB_PASSWORD` | Password for that MySQL user. |
+| `DB_NAME` | Name of the MySQL database provisioned by the provider. |
+| `DB_SSL` | Set to `true` when your MySQL provider requires TLS. |
+| `DB_SSL_CA` | If the provider supplies a private CA, enter its PEM with literal `\n` between lines. |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID for sign-up. Add your Render site's HTTPS origin to the client's authorized JavaScript origins. |
+
+If the database uses an IP allowlist, add the ranges shown under **Connect →
+Outbound** on the Render web service. [Render outbound IP addresses](https://render.com/docs/outbound-ip-addresses)
+
+Open `/health` on the deployed site. HTTP `200` with `"database":"connected"`
+confirms that Express can connect to MySQL and initialize the signup table. If
+it returns `503`, look for `MySQL initialization failed` in Render's **Logs**.
+`ECONNREFUSED` or `ETIMEDOUT` points to the hostname, port, or database network
+access. `ER_ACCESS_DENIED_ERROR` points to the MySQL credentials or grants.
+
 ## API
 
 | Method | Endpoint | Description |
