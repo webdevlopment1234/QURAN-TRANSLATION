@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: quran-tarjuma
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: SKIP_INSTALL_DEPS
+        value: 'true'
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false

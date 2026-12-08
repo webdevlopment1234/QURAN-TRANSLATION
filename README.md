@@ -67,9 +67,26 @@ Surah in the reader.
 
 ## Deploy on Render
 
-Run the app as a Node.js **Web Service** from the repository root. Use
-`npm ci --include=dev && npm run build` as the build command and `npm start` as
-the start command. Express uses Render's `PORT`. [Render Web Services](https://render.com/docs/web-services)
+Push this repo to GitHub, then choose **New → Blueprint** in Render and connect
+the repo. [render.yaml](render.yaml) defines a free Node.js Web Service where
+Express serves both the Vite build and the API on the same URL.
+[Render Blueprints](https://render.com/docs/infrastructure-as-code)
+
+For an existing deployment, use these settings in the Render dashboard. If
+your deployment is a Static Site, create a **Web Service** for the app.
+[Render Web Services](https://render.com/docs/web-services)
+
+| Setting | Value |
+| --- | --- |
+| Runtime | Node |
+| Root Directory | Leave blank to use the repository root |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/` |
+
+Set `NODE_VERSION` to `22` and `SKIP_INSTALL_DEPS` to `true` in the service's
+environment. Express listens on Render's assigned `PORT`. Render checks `/`
+because the public reader can run while MySQL is offline.
 
 The app needs a MySQL database reachable from Render. Use an existing hosted
 MySQL database or deploy MySQL as a Render private service in the same workspace
@@ -95,11 +112,13 @@ In the web service's **Environment** tab, set these variables and select
 If the database uses an IP allowlist, add the ranges shown under **Connect →
 Outbound** on the Render web service. [Render outbound IP addresses](https://render.com/docs/outbound-ip-addresses)
 
-Open `/health` on the deployed site. HTTP `200` with `"database":"connected"`
-confirms that Express can connect to MySQL and initialize the signup table. If
-it returns `503`, look for `MySQL initialization failed` in Render's **Logs**.
-`ECONNREFUSED` or `ETIMEDOUT` points to the hostname, port, or database network
-access. `ER_ACCESS_DENIED_ERROR` points to the MySQL credentials or grants.
+Open `/health` on the deployed Web Service to verify MySQL. HTTP `200` with
+`"database":"connected"` confirms that Express can connect and initialize the
+signup table. A `404` or an HTML page points to the service URL or deployment
+settings. If `/health` returns `503`, look for `MySQL initialization failed` in
+Render's **Logs**. `ECONNREFUSED` or `ETIMEDOUT` points to the hostname, port, or
+database network access. `ER_ACCESS_DENIED_ERROR` points to the MySQL credentials
+or grants.
 
 ## API
 

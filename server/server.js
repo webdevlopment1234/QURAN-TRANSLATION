@@ -6,7 +6,9 @@ const { OAuth2Client } = require('google-auth-library');
 const mysql = require('mysql2/promise');
 
 const port = Number(process.env.PORT) || 3000;
-const host = process.argv.includes('--dev') ? '127.0.0.1' : undefined;
+const isRender = process.env.RENDER === 'true';
+const localHost = process.argv.includes('--dev') ? '127.0.0.1' : undefined;
+const host = isRender ? '0.0.0.0' : localHost;
 const database = process.env.DB_NAME || 'details';
 const dbHost = process.env.DB_HOST?.trim();
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || '';
@@ -30,7 +32,7 @@ const db = mysql.createPool({ ...dbConfig, database });
 let databaseReady;
 
 async function initializeDatabase() {
-  if (process.env.RENDER === 'true' && !dbHost) {
+  if (isRender && !dbHost) {
     throw new Error('Set DB_HOST to the MySQL hostname in the Render Web Service environment.');
   }
 
